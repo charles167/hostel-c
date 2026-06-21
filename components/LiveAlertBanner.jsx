@@ -13,7 +13,7 @@ export default function LiveAlertBanner() {
                                       "bg-emerald-500/10 border-emerald-500/20 text-emerald-400";
 
   return (
-    <div className="flex items-start gap-3 bg-red-500/[0.07] border-b border-red-500/20 px-6 py-3">
+    <div className="flex flex-wrap items-start gap-2 sm:gap-3 bg-red-500/[0.07] border-b border-red-500/20 px-4 sm:px-6 py-3">
       {/* Alert icon */}
       <div className="flex-shrink-0 w-6 h-6 rounded-full bg-red-500/20 flex items-center justify-center mt-0.5">
         <svg className="w-3.5 h-3.5 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -30,7 +30,7 @@ export default function LiveAlertBanner() {
         </p>
       </div>
 
-      <div className="flex items-center gap-2 flex-shrink-0">
+      <div className="flex items-center gap-2 flex-wrap">
         <span className="inline-flex items-center gap-1.5 text-xs bg-white/[0.05] border border-white/10 text-white/60 px-2.5 py-0.5 rounded-full">
           <CategoryIcon category={liveAlert.category} className="w-3 h-3" />
           {liveAlert.category}

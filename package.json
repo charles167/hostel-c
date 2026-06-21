@@ -1,0 +1,8 @@
+{
+  "name": "hostelai-client",
+  "private": true,
+  "scripts": {
+    "dev":   "npm run dev:client --prefix ..",
+    "build": "npm run build      --prefix .."
+  }
+}

@@ -3,19 +3,20 @@ import { api, normalizeComplaint, normalizeNotification } from "../utils/api";
 
 const AppContext = createContext(null);
 
+// ── Student-only context ──────────────────────────────────────
+// This app (client/) is for students only.
+// Admin functionality lives exclusively in admin/context/AppContext.jsx
+
 export function AppProvider({ children }) {
   const [currentUser, setCurrentUser] = useState(null);
-  const [userRole, setUserRole]       = useState(null); // 'student' | 'admin'
+  const [userRole, setUserRole]       = useState(null); // always 'student'
   const [token, setToken]             = useState(null);
   const [complaints, setComplaints]   = useState([]);
-  const [notifications, setNotifications] = useState({}); // { [userId]: [...] }
-  const [pendingAdmins, setPendingAdmins]   = useState([]);
-  const [approvedAdmins, setApprovedAdmins] = useState([]);
-  const [staff, setStaff]             = useState([]);
+  const [notifications, setNotifications] = useState({}); // { [studentId]: [...] }
   const [hostels, setHostels]         = useState([]);
   const [liveAlert, setLiveAlert]     = useState(null);
 
-  // ── Load data after login ─────────────────────────────────
+  // ── Load student data after login ─────────────────────────
   const loadStudentData = useCallback(async (userId) => {
     try {
       const [complaintsRaw, notifsRaw, hostelsRaw] = await Promise.all([
@@ -29,35 +30,18 @@ export function AppProvider({ children }) {
     } catch { /* non-critical */ }
   }, []);
 
-  const loadAdminData = useCallback(async (isSuperAdmin = false) => {
-    try {
-      const fetches = [
-        api.get("/complaints"),
-        api.get("/staff"),
-        api.get("/hostels"),
-      ];
-      if (isSuperAdmin) fetches.push(api.get("/admins/pending"));
-      const [complaintsRaw, staffRaw, hostelsRaw, pending] = await Promise.all(fetches);
-      setComplaints(complaintsRaw.map(normalizeComplaint));
-      setStaff(staffRaw);
-      setHostels(hostelsRaw);
-      if (pending) setPendingAdmins(pending);
-    } catch { /* non-critical */ }
-  }, []);
-
-  // ── Restore session from localStorage on mount ────────────
+  // ── Restore student session from localStorage on mount ────
   useEffect(() => {
     const storedToken = localStorage.getItem("token");
     const storedUser  = localStorage.getItem("user");
     const storedRole  = localStorage.getItem("role");
-    if (storedToken && storedUser && storedRole) {
+    if (storedToken && storedUser && storedRole === "student") {
       try {
         const user = JSON.parse(storedUser);
         setToken(storedToken);
         setCurrentUser(user);
-        setUserRole(storedRole);
-        if (storedRole === "student") loadStudentData(user.id);
-        if (storedRole === "admin")   loadAdminData(user.is_super_admin ?? user.isSuperAdmin ?? false);
+        setUserRole("student");
+        loadStudentData(user.id);
       } catch { /* ignore corrupt data */ }
     }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -66,7 +50,6 @@ export function AppProvider({ children }) {
   const loginStudent = async (matric, password) => {
     try {
       const { token: t, user } = await api.post("/auth/student/login", { matric, password });
-      // Normalise hostel field from API join
       const normalUser = { ...user, hostel: user.hostel_name ?? user.hostel };
       localStorage.setItem("token", t);
       localStorage.setItem("user",  JSON.stringify(normalUser));
@@ -75,23 +58,6 @@ export function AppProvider({ children }) {
       setCurrentUser(normalUser);
       setUserRole("student");
       loadStudentData(normalUser.id);
-      return { success: true };
-    } catch (err) {
-      return { success: false, error: err.message };
-    }
-  };
-
-  const loginAdmin = async (email, password) => {
-    try {
-      const { token: t, user } = await api.post("/auth/admin/login", { email, password });
-      const normalUser = { ...user, isSuperAdmin: user.is_super_admin ?? user.isSuperAdmin };
-      localStorage.setItem("token", t);
-      localStorage.setItem("user",  JSON.stringify(normalUser));
-      localStorage.setItem("role",  "admin");
-      setToken(t);
-      setCurrentUser(normalUser);
-      setUserRole("admin");
-      loadAdminData(normalUser.is_super_admin ?? normalUser.isSuperAdmin ?? false);
       return { success: true };
     } catch (err) {
       return { success: false, error: err.message };
@@ -107,9 +73,6 @@ export function AppProvider({ children }) {
     setUserRole(null);
     setComplaints([]);
     setNotifications({});
-    setPendingAdmins([]);
-    setApprovedAdmins([]);
-    setStaff([]);
   };
 
   // ── Complaints ────────────────────────────────────────────
@@ -118,7 +81,7 @@ export function AppProvider({ children }) {
       const raw = await api.post("/complaints", { issue: complaintData.issue });
       const newComplaint = normalizeComplaint(raw);
       setComplaints((prev) => [newComplaint, ...prev]);
-      // Update notifications optimistically
+      // Optimistic notification (server also inserts one into DB)
       const note = {
         id: Date.now(),
         message: `Your complaint about '${complaintData.issue.slice(0, 40)}...' has been received`,
@@ -136,55 +99,6 @@ export function AppProvider({ children }) {
     } catch (err) {
       throw err;
     }
-  };
-
-  const updateComplaintStatus = async (id, status, assignedTo) => {
-    // Optimistic update
-    setComplaints((prev) =>
-      prev.map((c) =>
-        c.id === id
-          ? { ...c, status, assignedTo: assignedTo ?? c.assignedTo, updatedAt: new Date().toISOString() }
-          : c
-      )
-    );
-    try {
-      await api.patch(`/complaints/${id}`, { status, assignedTo });
-    } catch {
-      // revert on failure
-      setComplaints((prev) =>
-        prev.map((c) => (c.id === id ? { ...c, status: c.status } : c))
-      );
-    }
-    // Notify the student (optimistic)
-    const complaint = complaints.find((c) => c.id === id);
-    if (complaint) {
-      const note = {
-        id: Date.now(),
-        message: `Your complaint #${id} status updated to: ${status}`,
-        type: status === "Resolved" ? "success" : "info",
-        time: new Date().toISOString(),
-        read: false,
-      };
-      setNotifications((prev) => ({
-        ...prev,
-        [complaint.studentId]: [note, ...(prev[complaint.studentId] || [])],
-      }));
-    }
-  };
-
-  // ── Admins ────────────────────────────────────────────────
-  const approveAdmin = async (id) => {
-    setPendingAdmins((prev) => prev.filter((a) => a.id !== id));
-    try {
-      await api.patch(`/admins/${id}/approve`);
-    } catch { /* revert handled by reload */ }
-  };
-
-  const rejectAdmin = async (id) => {
-    setPendingAdmins((prev) => prev.filter((a) => a.id !== id));
-    try {
-      await api.patch(`/admins/${id}/reject`);
-    } catch { /* revert handled by reload */ }
   };
 
   // ── Notifications ─────────────────────────────────────────
@@ -213,18 +127,11 @@ export function AppProvider({ children }) {
         userRole,
         complaints,
         notifications,
-        pendingAdmins,
-        approvedAdmins,
-        staff,
         hostels,
         liveAlert,
         loginStudent,
-        loginAdmin,
         logout,
         submitComplaint,
-        updateComplaintStatus,
-        approveAdmin,
-        rejectAdmin,
         markNotificationRead,
         markAllRead,
       }}

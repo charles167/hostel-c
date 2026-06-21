@@ -1,4 +1,4 @@
-﻿import React, { useState } from "react";
+﻿import React from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useApp } from "../context/AppContext";
 
@@ -68,11 +68,10 @@ const NavIcon = ({ type }) => {
   return icons[type] || null;
 };
 
-export default function Sidebar() {
+export default function Sidebar({ mobileOpen, setMobileOpen }) {
   const { currentUser, userRole, notifications, logout } = useApp();
   const location = useLocation();
   const navigate = useNavigate();
-  const [mobileOpen, setMobileOpen] = useState(false);
 
   const links = userRole === "student" ? studentLinks : adminLinks;
 
@@ -187,33 +186,21 @@ export default function Sidebar() {
 
   return (
     <>
-      <button
-        className="fixed top-4 left-4 z-50 lg:hidden bg-[#0d1224] border border-white/10 text-white p-2 rounded-xl shadow-lg"
-        onClick={() => setMobileOpen(!mobileOpen)}
-      >
-        {mobileOpen ? (
-          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        ) : (
-          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-          </svg>
-        )}
-      </button>
-
+      {/* Backdrop */}
       {mobileOpen && (
         <div className="fixed inset-0 bg-black/60 z-30 lg:hidden" onClick={() => setMobileOpen(false)} />
       )}
 
+      {/* Mobile drawer */}
       <div
-        className={`fixed inset-y-0 left-0 z-40 w-60 lg:hidden transform transition-transform duration-300 ${
+        className={`fixed inset-y-0 left-0 z-40 w-64 lg:hidden transform transition-transform duration-300 ease-in-out ${
           mobileOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
         <SidebarContent />
       </div>
 
+      {/* Desktop sidebar */}
       <div className="hidden lg:flex flex-col w-60 flex-shrink-0 h-screen sticky top-0">
         <SidebarContent />
       </div>
