@@ -78,7 +78,11 @@ export function AppProvider({ children }) {
   // ── Complaints ────────────────────────────────────────────
   const submitComplaint = async (complaintData) => {
     try {
-      const raw = await api.post("/complaints", { issue: complaintData.issue });
+      const raw = await api.post("/complaints", {
+        issue: complaintData.issue,
+        room: complaintData.room,
+        facility_id: complaintData.facility_id,
+      });
       const newComplaint = normalizeComplaint(raw);
       setComplaints((prev) => [newComplaint, ...prev]);
       // Optimistic notification (server also inserts one into DB)

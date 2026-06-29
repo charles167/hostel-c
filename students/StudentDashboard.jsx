@@ -37,7 +37,7 @@ export default function StudentDashboard() {
               {[
                 { label: currentUser.hostel,        icon: "M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" },
                 { label: `Room ${currentUser.room}`, icon: "M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z" },
-                { label: `Bed ${currentUser.bed}`,   icon: "M20 7H4a2 2 0 00-2 2v6a2 2 0 002 2h1v2h2v-2h10v2h2v-2h1a2 2 0 002-2V9a2 2 0 00-2-2zM4 15V9h16v6H4z" },
+                { label: `Level ${currentUser.level}`, icon: "M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422A12.083 12.083 0 0118.5 16.5c0 1.657-2.91 3-6.5 3s-6.5-1.343-6.5-3c0-2.11.534-4.105 1.48-5.922L12 14z" },
               ].map(({ label, icon }) => (
                 <span key={label} className="inline-flex items-center gap-1.5 text-xs bg-white/[0.08] text-white/60 px-2.5 py-1 rounded-full">
                   <svg className="w-3 h-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
