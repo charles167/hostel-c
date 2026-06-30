@@ -101,7 +101,7 @@ export default function Sidebar({ mobileOpen, setMobileOpen }) {
             </svg>
           </div>
           <div>
-            <p className="text-sm font-bold text-white leading-none">HostelAI</p>
+            <p className="text-sm font-bold text-white leading-none">CRAWFORD HOSTEL</p>
             <p className="text-[10px] text-white/30 leading-none mt-0.5">Facilities Management</p>
           </div>
         </div>

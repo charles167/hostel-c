@@ -7,10 +7,30 @@ const AppContext = createContext(null);
 // This app (client/) is for students only.
 // Admin functionality lives exclusively in admin/context/AppContext.jsx
 
+function readStoredStudentSession() {
+  if (typeof window === "undefined") return null;
+
+  const storedToken = window.localStorage.getItem("token");
+  const storedUser  = window.localStorage.getItem("user");
+  const storedRole  = window.localStorage.getItem("role");
+
+  if (!storedToken || !storedUser || storedRole !== "student") return null;
+
+  try {
+    return { token: storedToken, user: JSON.parse(storedUser) };
+  } catch {
+    window.localStorage.removeItem("token");
+    window.localStorage.removeItem("user");
+    window.localStorage.removeItem("role");
+    return null;
+  }
+}
+
 export function AppProvider({ children }) {
-  const [currentUser, setCurrentUser] = useState(null);
-  const [userRole, setUserRole]       = useState(null); // always 'student'
-  const [token, setToken]             = useState(null);
+  const [storedSession] = useState(readStoredStudentSession);
+  const [currentUser, setCurrentUser] = useState(storedSession?.user ?? null);
+  const [userRole, setUserRole]       = useState(storedSession ? "student" : null); // always 'student'
+  const [token, setToken]             = useState(storedSession?.token ?? null);
   const [complaints, setComplaints]   = useState([]);
   const [notifications, setNotifications] = useState({}); // { [studentId]: [...] }
   const [hostels, setHostels]         = useState([]);
@@ -30,21 +50,12 @@ export function AppProvider({ children }) {
     } catch { /* non-critical */ }
   }, []);
 
-  // ── Restore student session from localStorage on mount ────
+  // ── Load data for restored and newly-created sessions ─────
   useEffect(() => {
-    const storedToken = localStorage.getItem("token");
-    const storedUser  = localStorage.getItem("user");
-    const storedRole  = localStorage.getItem("role");
-    if (storedToken && storedUser && storedRole === "student") {
-      try {
-        const user = JSON.parse(storedUser);
-        setToken(storedToken);
-        setCurrentUser(user);
-        setUserRole("student");
-        loadStudentData(user.id);
-      } catch { /* ignore corrupt data */ }
+    if (currentUser && userRole === "student") {
+      loadStudentData(currentUser.id);
     }
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [currentUser, userRole, loadStudentData]);
 
   // ── Auth ──────────────────────────────────────────────────
   const loginStudent = async (matric, password) => {
@@ -57,7 +68,6 @@ export function AppProvider({ children }) {
       setToken(t);
       setCurrentUser(normalUser);
       setUserRole("student");
-      loadStudentData(normalUser.id);
       return { success: true };
     } catch (err) {
       return { success: false, error: err.message };

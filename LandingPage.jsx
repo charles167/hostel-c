@@ -78,7 +78,7 @@ export default function LandingPage() {
             </svg>
           </div>
           <div>
-            <p className="text-sm font-bold leading-none tracking-tight">HostelAI</p>
+            <p className="text-sm font-bold leading-none tracking-tight">CRAWFORD HOSTEL</p>
             <p className="text-[10px] text-white/30 leading-none mt-0.5">Facilities Management</p>
           </div>
         </div>
@@ -226,9 +226,9 @@ export default function LandingPage() {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
             </svg>
           </div>
-          <span className="text-sm font-bold text-white/70">HostelAI</span>
+          <span className="text-sm font-bold text-white/70">CRAWFORD HOSTEL</span>
         </div>
-        <p className="text-xs text-white/20">&copy; 2025 HostelAI Facilities Management. Built for university hostels.</p>
+        <p className="text-xs text-white/20">&copy; 2025 CRAWFORD HOSTEL Facilities Management. Built for university hostels.</p>
         <div className="flex items-center justify-center gap-4 mt-3">
           <Link to="/login/student" className="text-xs text-white/20 hover:text-white/50 transition-colors">Student Login</Link>
           <Link to="/register/student" className="text-xs text-white/20 hover:text-white/50 transition-colors">Register</Link>
